@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Arc'kin CoWorking — A Field Guide for Larry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Space+Grotesk:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* === DESIGN TOKENS === */
+:root {
+  --bg:     #111113;
+  --fg:     #EDE9E1;
+  --accent: #FFAB40;
+  --subtle: #6B7280;
+  --rule:   #1F2937;
+  --hover:  #1A1C1F;
+  --focus:  #FFAB40;
+  --font-sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Syne', 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Menlo', 'Monaco', monospace;
+  --max-w: 1440px;
+  --page-pad: 24px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:     #F5F4F2;
+    --fg:     #111113;
+    --accent: #B8590A;
+    --subtle: #6B7280;
+    --rule:   #D4D0CA;
+    --hover:  #ECEAE6;
+    --focus:  #B8590A;
+  }
+}
+
+/* === RESET + BASE === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  font-weight: 400;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === FOCUS RING === */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* === ANIMATIONS === */
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-scroll {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+@keyframes reveal-in {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.arrive {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.arrive.is-visible {
+  animation: arrive 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.arrive.delay-1.is-visible { animation-delay: 80ms; }
+.arrive.delay-2.is-visible { animation-delay: 160ms; }
+.arrive.delay-3.is-visible { animation-delay: 240ms; }
+.arrive.delay-4.is-visible { animation-delay: 320ms; }
+.arrive.delay-5.is-visible { animation-delay: 400ms; }
+
+.reveal-wrapper {
+  overflow: hidden;
+  display: block;
+}
+.reveal-inner {
+  display: block;
+  transform: translateY(100%);
+  opacity: 0;
+}
+.reveal-inner.is-visible {
+  animation: reveal-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  opacity: 1;
+}
+.reveal-inner.reveal-sub.is-visible {
+  animation-duration: 400ms;
+  animation-delay: 200ms;
+}
+
+/* === REDUCED MOTION === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .arrive {
+    opacity: 1;
+    transform: none;
+  }
+  .arrive.is-visible {
+    animation: none;
+  }
+  .reveal-wrapper { clip-path: none; }
+  .reveal-inner {
+    transform: none;
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+/* === NAV === */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 var(--page-pad);
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  padding: 14px 0;
+  margin-right: auto;
+  user-select: none;
+}
+.nav-brand span {
+  color: var(--accent);
+}
+.nav-tab {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: color 180ms ease-out, border-color 180ms ease-out;
+  position: relative;
+  bottom: -1px;
+  white-space: nowrap;
+}
+.nav-tab:hover {
+  color: var(--fg);
+}
+.nav-tab.active {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+/* === HERO === */
+.hero {
+  padding: 64px var(--page-pad) 56px;
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+}
+.hero-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 4px;
+}
+.hero-rule {
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  margin-bottom: 32px;
+  opacity: 0.7;
+}
+.hero h1 {
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--fg);
+  margin-bottom: 20px;
+}
+.hero-sub {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--subtle);
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+.scroll-cue {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+  animation: pulse-scroll 2s ease-in-out infinite;
+  display: inline-block;
+}
+@media (max-width: 639px) {
+  .hero h1 { font-size: 1.875rem; }
+  .hero { padding: 48px var(--page-pad) 40px; }
+}
+
+/* === CONTENT WRAPPER === */
+.content-panel {
+  display: none;
+}
+.content-panel.active {
+  display: block;
+}
+
+/* === SECTION === */
+.section {
+  padding: 56px var(--page-pad);
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+}
+.section + .section {
+  border-top: 1px solid var(--rule);
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: block;
+}
+.section-heading {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--fg);
+  margin-bottom: 20px;
+}
+.section-heading.large {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.intro-line {
+  font-size: 0.9375rem;
+  color: var(--subtle);
+  margin-bottom: 32px;
+  font-style: italic;
+}
+p {
+  margin-bottom: 16px;
+  color: var(--fg);
+}
+p:last-child { margin-bottom: 0; }
+
+/* === PRIMITIVE CARDS === */
+.primitives-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+@media (max-width: 767px) {
+  .primitives-grid { grid-template-columns: 1fr; }
+}
+.primitive-card {
+  background: var(--hover);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 20px;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  position: relative;
+}
+.primitive-card:hover, .primitive-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+@media (prefers-color-scheme: light) {
+  .primitive-card:hover, .primitive-card:focus-visible {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+}
+.primitive-card:not(:hover):not(:focus-visible) {
+  transition-duration: 280ms;
+  transition-timing-function: ease-in-out;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.card-counter {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+}
+.primitive-card h3 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fg);
+  margin-bottom: 12px;
+}
+.primitive-card p {
+  font-size: 0.9375rem;
+  color: var(--fg);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.primitive-card p:last-child { margin-bottom: 0; }
+
+/* === TIMELINE (Day in Pattern) === */
+.timeline {
+  margin-top: 32px;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+@media (max-width: 639px) {
+  .timeline::before { left: 16px; }
+}
+.beat {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.beat:last-child { margin-bottom: 0; }
+.beat-node {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  z-index: 1;
+}
+.beat-content {
+  padding-top: 8px;
+  flex: 1;
+}
+.beat-time {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+.beat-body {
+  font-size: 0.9375rem;
+  color: var(--fg);
+  line-height: 1.6;
+}
+
+/* === OUTCOMES GRID === */
+.outcomes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+@media (max-width: 639px) {
+  .outcomes-grid { grid-template-columns: 1fr; }
+}
+.outcome-card {
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 20px;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+.outcome-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+@media (prefers-color-scheme: light) {
+  .outcome-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+}
+.outcome-card:not(:hover) {
+  transition-duration: 280ms;
+  transition-timing-function: ease-in-out;
+}
+.outcome-label {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 10px;
+}
+.outcome-card p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg);
+}
+.outcome-card.wide {
+  grid-column: 1 / -1;
+}
+
+/* === WHERE TO START === */
+.where-to-start {
+  text-align: center;
+  padding: 72px var(--page-pad) 80px;
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+  border-top: 1px solid var(--rule);
+}
+.where-to-start .section-heading.large {
+  margin-bottom: 24px;
+}
+.where-to-start p {
+  color: var(--subtle);
+  font-size: 0.9375rem;
+  max-width: 560px;
+  margin: 0 auto 16px;
+}
+
+/* === TOOL CARDS === */
+.tools-intro {
+  padding: 40px var(--page-pad) 0;
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+}
+.fast-start-callout {
+  background: var(--hover);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-top: 24px;
+  margin-bottom: 32px;
+  font-size: 0.875rem;
+  color: var(--fg);
+}
+.fast-start-callout strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.tool-cards {
+  padding: 0 var(--page-pad) 56px;
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tool-card {
+  background: var(--hover);
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  transition: box-shadow 180ms ease-out;
+}
+.tool-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+@media (prefers-color-scheme: light) {
+  .tool-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+}
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 180ms ease-out;
+}
+.tool-card-header:hover {
+  background: var(--rule);
+}
+.tool-rank {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  min-width: 28px;
+  flex-shrink: 0;
+}
+.tool-name-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.tool-name {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.2;
+}
+.tool-tagline {
+  font-size: 0.8125rem;
+  color: var(--subtle);
+  line-height: 1.4;
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}
+.tool-chevron {
+  flex-shrink: 0;
+  color: var(--subtle);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+}
+.tool-card.expanded .tool-chevron {
+  transform: rotate(180deg);
+}
+.tool-card-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tool-card.expanded .tool-card-body {
+  grid-template-rows: 1fr;
+}
+.tool-card-inner {
+  overflow: hidden;
+}
+.tool-card-content {
+  padding: 0 20px 24px;
+  opacity: 0;
+  transition: opacity 200ms ease-out 120ms;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.tool-card.expanded .tool-card-content {
+  opacity: 1;
+}
+.card-section-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  margin-top: 20px;
+  display: block;
+}
+.card-section-label:first-child {
+  margin-top: 0;
+}
+.tool-card-content p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg);
+  margin-bottom: 10px;
+}
+.tool-card-content p:last-child { margin-bottom: 0; }
+.tool-card-content strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* === CLOSER === */
+.closer {
+  padding: 64px var(--page-pad) 80px;
+  max-width: calc(var(--max-w) + var(--page-pad) * 2);
+  margin: 0 auto;
+  border-top: 1px solid var(--rule);
+}
+.closer-card {
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 40px 36px;
+}
+.closer-card h2 {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+.closer-card p {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--subtle);
+  line-height: 1.65;
+  max-width: 540px;
+  margin-bottom: 0;
+}
+@media (max-width: 639px) {
+  .closer-card { padding: 28px 22px; }
+}
+
+/* === UTILITY === */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-brand" aria-hidden="true">Arc'kin <span>—</span></div>
+  <button class="nav-tab active" id="tab-coworking" aria-controls="panel-coworking" aria-selected="true" role="tab">CoWorking</button>
+  <button class="nav-tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" role="tab">Tools</button>
+</nav>
+
+<!-- HERO (shared, above fold, persistent) -->
+<header class="hero" role="banner">
+  <div class="hero-eyebrow">Arc'kin CoWorking</div>
+  <div class="hero-rule" aria-hidden="true"></div>
+  <h1>
+    <span class="reveal-wrapper"><span class="reveal-inner" id="hero-h1">A Field Guide for Larry</span></span>
+  </h1>
+  <p class="hero-sub">
+    <span class="reveal-wrapper"><span class="reveal-inner reveal-sub" id="hero-sub">Memory-anchored. Persona-routed. Built to compound.</span></span>
+  </p>
+  <div class="scroll-cue" aria-hidden="true">&#8595;</div>
+</header>
+
+<!-- ARTIFACT 1 — COWORKING WITH CLAUDE -->
+<div class="content-panel active" id="panel-coworking" role="tabpanel" aria-labelledby="tab-coworking">
+
+  <!-- SECTION 1: THE FRAME -->
+  <section class="section" aria-labelledby="s1-heading">
+    <span class="eyebrow arrive" data-observe>What CoWorking Actually Is</span>
+    <h2 class="section-heading large arrive" id="s1-heading" data-observe>This is not chat.</h2>
+    <div class="arrive" data-observe>
+      <p>Most people use AI the way they use a search engine — open a session, ask a question, close the window, start over. Every conversation begins from zero. No memory of what was decided last week. No sense of voice. No understanding of what you're actually building.</p>
+      <p>CoWorking is different. It runs on a persistent context layer — files that carry your voice, your operating assumptions, your live work — so every session picks up where the last one left off. Specialist personas handle specific domains so nothing gets muddied. And a discipline around scope keeps the work tight — you don't get conscripted into every adjacent problem that surfaces. You decide what moves.</p>
+      <p>You've already built the right instincts. You've been working with a context stack. This is the architecture that holds it.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THREE PRIMITIVES -->
+  <section class="section" aria-labelledby="s2-heading">
+    <span class="eyebrow arrive" data-observe>The Three Primitives</span>
+    <h2 class="section-heading arrive" id="s2-heading" data-observe>Three things make CoWorking work. Each one has a job.</h2>
+    <div class="primitives-grid">
+
+      <article class="primitive-card arrive" data-observe tabindex="0" aria-label="Memory — CoWorking primitive 1 of 3">
+        <div class="card-header">
+          <span class="card-title">Memory</span>
+          <span class="card-counter" aria-hidden="true">01 / 03</span>
+        </div>
+        <p>Your context stack is your working memory. Every file you load tells the system who you are, how you think, what you're building, and what the rules are. The 245 KB voice OS you built from 100+ self-interviews — that is memory. It travels with you into every session that loads it.</p>
+        <p>The discipline here is maintenance. Memory that goes stale is worse than no memory — it drifts your outputs in directions you didn't choose. The practice is simple: update files when decisions change, retire files that are no longer load-bearing, and start new projects with a clean load rather than a cluttered one.</p>
+        <p>When memory is current, the system sounds like you. When it isn't, you'll feel it — and you'll know to update, not reload.</p>
+      </article>
+
+      <article class="primitive-card arrive delay-1" data-observe tabindex="0" aria-label="Personas — CoWorking primitive 2 of 3">
+        <div class="card-header">
+          <span class="card-title">Personas</span>
+          <span class="card-counter" aria-hidden="true">02 / 03</span>
+        </div>
+        <p>A persona is a specialist. It knows its domain, its register, and its limits — and it doesn't stray into work that belongs to another lane.</p>
+        <p>When you're working on clinical assessment language, you want a persona that understands that domain and writes in your voice within it. When you're working on platform architecture, you want a different specialist with a different lens. When you're navigating a founder decision that has commercial and operational and psychological dimensions simultaneously — you probably want a coordinator, not a generalist.</p>
+        <p>The alternative is a single session that tries to be everything. It can be done. But it produces drift. The quality of output in session hour three is not what it was in hour one. Personas preserve the resolution.</p>
+      </article>
+
+      <article class="primitive-card arrive delay-2" data-observe tabindex="0" aria-label="Scoping — CoWorking primitive 3 of 3">
+        <div class="card-header">
+          <span class="card-title">Scoping</span>
+          <span class="card-counter" aria-hidden="true">03 / 03</span>
+        </div>
+        <p>The hardest discipline in AI-assisted work is knowing what not to load. Not every problem belongs in every session. Not every question deserves an answer right now. Not every task that surfaces is yours to run today.</p>
+        <p>Scoping means bringing the right context to the right session — and leaving everything else out. A tightly scoped session produces a tight output. An overloaded session produces noise you then have to re-edit.</p>
+        <p>There is also an upstream version of this: knowing which work should be AI-assisted, which should be human-authored, and which should be human-decided with AI framing the options. That distinction is not the tool's job. It's the operator's job. Scoping is how you hold it.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3: A DAY IN THE PATTERN -->
+  <section class="section" aria-labelledby="s3-heading">
+    <span class="eyebrow arrive" data-observe>A Day in the Pattern</span>
+    <h2 class="section-heading arrive" id="s3-heading" data-observe>This is not hypothetical. This is what it looks like when the pattern runs.</h2>
+    <div class="timeline" role="list">
+
+      <div class="beat arrive" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">01</div>
+        <div class="beat-content">
+          <div class="beat-time">5 AM. Before the desk opens.</div>
+          <div class="beat-body">The Plaud catches the first thought — the one that surfaced between sleep and coffee. No friction. No typing. You're already on.</div>
+        </div>
+      </div>
+
+      <div class="beat arrive delay-1" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">02</div>
+        <div class="beat-content">
+          <div class="beat-time">The session loads.</div>
+          <div class="beat-body">Fourteen files. Voice OS, control center, master prompt, platform and sales messaging, reasoning and signal stack. The context is already there. You're not reintroducing yourself to the system — the system knows you.</div>
+        </div>
+      </div>
+
+      <div class="beat arrive delay-2" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">03</div>
+        <div class="beat-content">
+          <div class="beat-time">India dev call, 6 AM.</div>
+          <div class="beat-body">The session has context on the platform architecture. The AI-side counterpart has it too. When a decision surfaces in the call, the framing is already available — you're not reconstructing it mid-conversation. You're applying judgment to a decision-ready frame.</div>
+        </div>
+      </div>
+
+      <div class="beat arrive delay-3" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">04</div>
+        <div class="beat-content">
+          <div class="beat-time">The synthesis session.</div>
+          <div class="beat-body">After the call, Plaud transcript in. Cross-referenced against the assessment corpus. What the team said, what the platform currently supports, what the gap is — all in one pass. NotebookLM handles the corpus read. Claude handles the synthesis. You handle the decision.</div>
+        </div>
+      </div>
+
+      <div class="beat arrive delay-4" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">05</div>
+        <div class="beat-content">
+          <div class="beat-time">The output ships.</div>
+          <div class="beat-body">One artifact. Tightly scoped. In your voice. The session closes clean — context updated, decisions recorded, nothing left open that needs to stay open.</div>
+        </div>
+      </div>
+
+      <div class="beat arrive delay-5" data-observe role="listitem">
+        <div class="beat-node" aria-hidden="true">06</div>
+        <div class="beat-content">
+          <div class="beat-time">It compounds.</div>
+          <div class="beat-body">Next session, everything from today is already loaded. The decision you made this morning is context by this afternoon. The compound effect is not exponential in week one. It's exponential at month six.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4: WHAT CHANGES -->
+  <section class="section" aria-labelledby="s4-heading">
+    <span class="eyebrow arrive" data-observe>What Changes</span>
+    <h2 class="section-heading arrive" id="s4-heading" data-observe>Not features. Outcomes.</h2>
+    <div class="outcomes-grid">
+
+      <article class="outcome-card arrive" data-observe>
+        <div class="outcome-label">Memory compounds instead of resetting.</div>
+        <p>Every session you run adds to what the system knows about you and your work. Six months from now, a new session starts with six months of decisions already integrated. The cost of starting over approaches zero.</p>
+      </article>
+
+      <article class="outcome-card arrive delay-1" data-observe>
+        <div class="outcome-label">You stop getting conscripted.</div>
+        <p>Without scope discipline, AI sessions expand to fill whatever time you give them — every adjacent idea surfaces, every tangential problem becomes a thread. With it, you stay on the work you chose. Everything else waits.</p>
+      </article>
+
+      <article class="outcome-card arrive delay-2" data-observe>
+        <div class="outcome-label">Ship rate increases without quality loss.</div>
+        <p>The bottleneck in most knowledge work is not thinking time — it's the tax on translation. Thought to draft. Draft to decision. Decision to document. CoWorking compresses that tax. The thinking still happens. The friction between thinking and output goes down.</p>
+      </article>
+
+      <article class="outcome-card arrive delay-3" data-observe>
+        <div class="outcome-label">The system sounds like you.</div>
+        <p>A 245 KB voice OS built from 100+ self-interview questions is a specific and deliberate artifact. When that load is current and the session is tightly scoped, what comes back doesn't read like AI copy. It reads like a first draft you would have written yourself — faster.</p>
+      </article>
+
+      <article class="outcome-card wide arrive delay-4" data-observe>
+        <div class="outcome-label">The infrastructure outlasts any individual session.</div>
+        <p>Operational clarity that lives in files — not in someone's head — is transferable. It can be audited, refined, and handed off. That changes the math on what it costs to scale, to delegate, and eventually to transition the work to whoever comes next.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 5: WHERE TO START -->
+  <div class="where-to-start arrive" data-observe>
+    <span class="eyebrow" style="display:block;text-align:center;margin-bottom:16px;">Where to Start</span>
+    <h2 class="section-heading large" id="s5-heading">You're already further along than most people who ask this question.</h2>
+    <p>The context stack you've built — the voice OS, the control center, the reasoning and signal files — that's not the starting point. That's the proof that the starting point was months ago. What you have now is a pattern that needs structure to hold it and tools to extend it.</p>
+    <p>The next move is yours. When you're ready to talk through what the structure looks like and where the tools slot in, the conversation is already staged.</p>
+  </div>
+
+  <!-- SHARED CLOSER (Artifact 1) -->
+  <div class="closer arrive" data-observe>
+    <div class="closer-card">
+      <h2>What happens next</h2>
+      <p>We've got a rhythm starting. These tools and this pattern are the first layer. Where we take it from here is a conversation — not a menu. When you're ready to talk through what you'd like to build next, you know where to find me.</p>
+    </div>
+  </div>
+
+</div><!-- /panel-coworking -->
+
+<!-- ARTIFACT 2 — RANKED TOOL SETUP POINTERS -->
+<div class="content-panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+
+  <!-- INTRO -->
+  <div class="tools-intro">
+    <span class="eyebrow arrive" data-observe>Your Stack, Ranked</span>
+    <div class="arrive" data-observe>
+      <p>Five tools. Ranked for your specific situation — not for a generic user. Each one earns its position based on fit to how you already work, the sequence in which the pattern builds, and the environment you're actually running.</p>
+      <p>Setup time is real. Each card gives you the 10-minute path in. Where a tool fits in the CoWorking pattern is the second thing — because knowing how to set it up without knowing where it slots is just acquisition, not leverage.</p>
+    </div>
+    <div class="fast-start-callout arrive" data-observe>
+      <strong>HAVE 30 MINUTES?</strong> Start with Plaud (#1) and NotebookLM (#2). The rest of the stack makes more sense after those two are running.
+    </div>
+  </div>
+
+  <!-- TOOL CARDS -->
+  <div class="tool-cards" role="list">
+
+    <!-- CARD 1: PLAUD -->
+    <article class="tool-card arrive" data-observe role="listitem" id="tool-plaud">
+      <div class="tool-card-header" role="button" aria-expanded="false" aria-controls="body-plaud" tabindex="0" title="Plaud, ranked #1">
+        <span class="tool-rank" aria-label="Rank 1">01</span>
+        <div class="tool-name-wrap">
+          <div class="tool-name">Plaud</div>
+          <div class="tool-tagline">Hardware voice capture — the session that starts before the desk opens.</div>
+        </div>
+        <span class="tool-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tool-card-body" id="body-plaud">
+        <div class="tool-card-inner">
+          <div class="tool-card-content">
+            <span class="card-section-label">What it is</span>
+            <p>Plaud is a physical recording device that sits on your desk or clips to a lapel and transcribes everything it hears — meetings, calls, voice notes, early-morning captures — with clean audio quality and an Apple-native share workflow. The transcript comes off the device and into your system in one move.</p>
+
+            <span class="card-section-label">Why it ranks first</span>
+            <p>You've already built the most sophisticated voice-to-context infrastructure on your side of this conversation — a 245 KB voice OS from 100+ self-interview sessions. Plaud closes the one gap that context stack cannot: it catches the room. The insight at 5 AM. The decision that surfaces in an India dev call before the desk is officially open. It extends your capture layer into the physical world without adding friction to how you already work.</p>
+            <p>One calibration note: in multi-speaker environments — clinical meetings, board calls with heavy crosstalk — transcript accuracy can degrade. Plan to do a light review pass on those sessions before loading the output.</p>
+
+            <span class="card-section-label">10-minute setup path</span>
+            <p>Out of the box: charge it, connect to the Plaud app on iPhone, record a 2-minute voice note. Share the transcript directly into a new Claude session. The move that makes it land: compare what you just said to how your voice OS currently captures that same idea. If the transcript sounds like you, you've got a live capture pipeline.</p>
+
+            <span class="card-section-label">Where it slots in CoWorking</span>
+            <p>First in the chain. Plaud feeds Claude sessions and NotebookLM corpora alike. The discipline is treating every Plaud transcript as a potential context file — not as a note to review later.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 2: NOTEBOOKLM -->
+    <article class="tool-card arrive delay-1" data-observe role="listitem" id="tool-notebooklm">
+      <div class="tool-card-header" role="button" aria-expanded="false" aria-controls="body-notebooklm" tabindex="0" title="NotebookLM, ranked #2">
+        <span class="tool-rank" aria-label="Rank 2">02</span>
+        <div class="tool-name-wrap">
+          <div class="tool-name">NotebookLM</div>
+          <div class="tool-tagline">Closed-world synthesis — your corpus reader.</div>
+        </div>
+        <span class="tool-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tool-card-body" id="body-notebooklm">
+        <div class="tool-card-inner">
+          <div class="tool-card-content">
+            <span class="card-section-label">What it is</span>
+            <p>NotebookLM is Google's source-grounded research tool. You upload documents — context files, session transcripts, methodology materials, client notes — and query across them. It only answers from what you gave it. No hallucination on documents you didn't upload. No drift into external sources unless you want them.</p>
+
+            <span class="card-section-label">Why it ranks second</span>
+            <p>Your use case is synthesis across a bounded corpus, not open-ended research. The LIFO methodology materials, the 14 context files, the voice OS, clinical interview transcripts — that's exactly the closed-world corpus NotebookLM was designed to read. It positions as the second-brain reader to Claude's role as the second-brain builder.</p>
+            <p>One feature worth knowing: Google's Illuminate audio function can generate a synthesized podcast-format summary from your uploaded sources. For a clinician who thinks in narrative and spends time in the car or on calls, that turns a corpus read into a passive intake session.</p>
+            <p>One operational note: pin your Google Workspace or personal Google account as the home for NotebookLM — not any account tied to the Workmail infrastructure. That keeps your corpus independent of the email transition timeline.</p>
+
+            <span class="card-section-label">10-minute setup path</span>
+            <p>Open NotebookLM (notebooklm.google.com), create a new notebook, upload two of your existing context files. Run one cross-source query — something you know spans both documents. The moment it surfaces a connection you hadn't made explicit is the demo that closes this tool for you.</p>
+
+            <span class="card-section-label">Where it slots in CoWorking</span>
+            <p>Second in the synthesis chain. Plaud captures. NotebookLM reads the corpus. Claude drafts and decides. When all three are running, the session velocity is qualitatively different from any one of them alone.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 3: AI PRO -->
+    <article class="tool-card arrive delay-2" data-observe role="listitem" id="tool-aipro">
+      <div class="tool-card-header" role="button" aria-expanded="false" aria-controls="body-aipro" tabindex="0" title="AI Pro, ranked #3">
+        <span class="tool-rank" aria-label="Rank 3">03</span>
+        <div class="tool-name-wrap">
+          <div class="tool-name">AI Pro</div>
+          <div class="tool-tagline">The architecture that makes your context stack sustainable.</div>
+        </div>
+        <span class="tool-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tool-card-body" id="body-aipro">
+        <div class="tool-card-inner">
+          <div class="tool-card-content">
+            <span class="card-section-label">What it is</span>
+            <p>AI Pro is Claude's paid subscription tier. It unlocks Projects — persistent, named workspaces where your context files load once and stay loaded across sessions. Extended context window. Priority access. The infrastructure layer beneath the CoWorking pattern.</p>
+
+            <span class="card-section-label">Why it ranks third</span>
+            <p>You already use Claude. This card is not an introduction. It's the structural upgrade that makes the pattern you've already built actually sustainable at scale.</p>
+            <p>Right now, every session requires a manual context load — 14 files, pasted or re-linked each time. Projects change that. You build the project once, load the files once, and every future session in that project inherits the full context without the reload ritual. For someone running the discipline you're running, that is not a convenience upgrade. It is the difference between a pattern and a practice.</p>
+
+            <span class="card-section-label">10-minute setup path</span>
+            <p>In Claude, create a new Project. Name it for the domain (AspireVue, or whatever your primary workspace is). Load your 14 context files into it. Open a session inside the project. You'll notice immediately that the system already knows the context without you reintroducing it. That is the unlock — not the feature, the behavior change.</p>
+
+            <span class="card-section-label">Where it slots in CoWorking</span>
+            <p>The container. Projects hold your personas, your memory files, and your session continuity. Everything else in the stack runs inside or alongside it.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 4: GEMINI -->
+    <article class="tool-card arrive delay-3" data-observe role="listitem" id="tool-gemini">
+      <div class="tool-card-header" role="button" aria-expanded="false" aria-controls="body-gemini" tabindex="0" title="Gemini, ranked #4">
+        <span class="tool-rank" aria-label="Rank 4">04</span>
+        <div class="tool-name-wrap">
+          <div class="tool-name">Gemini</div>
+          <div class="tool-tagline">Extended-context analysis — and a tool that grows as your environment evolves.</div>
+        </div>
+        <span class="tool-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tool-card-body" id="body-gemini">
+        <div class="tool-card-inner">
+          <div class="tool-card-content">
+            <span class="card-section-label">What it is</span>
+            <p>Gemini is Google's AI model, available at gemini.google.com. The capability that distinguishes it at this rank is context window size — Gemini 1.5 Pro handles up to 1 million tokens. That is a meaningfully larger canvas than most tools for loading and querying across very large document sets.</p>
+
+            <span class="card-section-label">Why it ranks fourth</span>
+            <p>Gemini is not fourth because it is weak. It ranks fourth because its most powerful surface — deep Workspace integration, Drive-native access, Docs collaboration — maps best onto a Google-native environment. Your current environment is Apple + a separate email infrastructure, not Google Workspace throughout. That changes the access path and reduces the integration leverage at this moment.</p>
+            <p>There is a forward signal worth noting: the AWS Workmail sunset in about ten months is a real planning horizon. If that migration lands on Google Workspace — which is one of the more natural destinations — Gemini's position in your stack changes materially. The integrations that are currently abstract become native. Think of it as a tool that's fully ready when your environment catches up to it. In the meantime, use it for what it does best right now: loading a very large corpus and querying across it in a single pass.</p>
+
+            <span class="card-section-label">10-minute setup path</span>
+            <p>At gemini.google.com, log in with your Google account. Try a long-document analysis: paste or upload a full client engagement corpus — something that would test context limits in another tool — and run a synthesis query. The 1M token advantage becomes visible the moment another tool would have truncated the input.</p>
+
+            <span class="card-section-label">Where it slots in CoWorking</span>
+            <p>Extended-context reads and cross-corpus queries that exceed Claude Pro's window. Parallel analysis when you want a second model's read on the same source. Its weight in the stack increases as your environment evolves.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 5: ANTIGRAVITY -->
+    <article class="tool-card arrive delay-4" data-observe role="listitem" id="tool-antigravity">
+      <div class="tool-card-header" role="button" aria-expanded="false" aria-controls="body-antigravity" tabindex="0" title="Antigravity, ranked #5">
+        <span class="tool-rank" aria-label="Rank 5">05</span>
+        <div class="tool-name-wrap">
+          <div class="tool-name">Antigravity</div>
+          <div class="tool-tagline">The coordination layer — when you're ready to route across all of it at once.</div>
+        </div>
+        <span class="tool-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tool-card-body" id="body-antigravity">
+        <div class="tool-card-inner">
+          <div class="tool-card-content">
+            <span class="card-section-label">What it is</span>
+            <p>Antigravity is an AI orchestration platform. It doesn't replace any single tool in the stack — it routes across them. You can run a query simultaneously through multiple models, compare outputs, and synthesize across results. It is the layer that sits above the tools and decides how to use them.</p>
+
+            <span class="card-section-label">Why it ranks fifth</span>
+            <p>Fifth is the right rank for a counterintuitive reason: Antigravity's value is highest when you already have a clear mental model of what each tool in the stack is good at and why. Orchestration is powerful when the operator knows what they're orchestrating. If the tools are still new, orchestrating them adds friction, not speed.</p>
+            <p>The sequence matters. Use Plaud, build the habit of NotebookLM synthesis, settle into Claude Projects as your session container — then the moment Antigravity clicks is when you route a Plaud transcript through it to simultaneously update a corpus and draft a synthesis. That is when the coordination layer becomes legible. If you try to start there, it's opaque. If you arrive there after the rest of the stack is running, it's obvious.</p>
+            <p>There's also a natural dev-collaboration angle here. Someone thinking in multi-tool orchestration and working across shared repos would find Antigravity's parallel query model immediately familiar — it's the same mental model applied to AI models instead of services. If that becomes a shared workspace, the ramp time compresses significantly.</p>
+
+            <span class="card-section-label">10-minute setup path</span>
+            <p>At antigravity.ai, create an account and run a parallel query: the same prompt through Claude and Gemini simultaneously. Watch where the outputs diverge. That divergence is the value signal — not because one is right and one is wrong, but because you now have two informed reads instead of one. That's the model for how to use it.</p>
+
+            <span class="card-section-label">Where it slots in CoWorking</span>
+            <p>The apex of the stack. It routes Plaud transcripts, NotebookLM outputs, and Claude synthesis in parallel or in sequence depending on the task. It is not the first tool you pick up. It is the tool that makes everything else faster once the pattern is built.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /tool-cards -->
+
+  <!-- SHARED CLOSER (Artifact 2) -->
+  <div class="closer arrive" data-observe>
+    <div class="closer-card">
+      <h2>What happens next</h2>
+      <p>We've got a rhythm starting. These tools and this pattern are the first layer. Where we take it from here is a conversation — not a menu. When you're ready to talk through what you'd like to build next, you know where to find me.</p>
+    </div>
+  </div>
+
+</div><!-- /panel-tools -->
+
+<script>
+(function () {
+  'use strict';
+
+  // --- TAB SWITCHING ---
+  var tabCoworking = document.getElementById('tab-coworking');
+  var tabTools = document.getElementById('tab-tools');
+  var panelCoworking = document.getElementById('panel-coworking');
+  var panelTools = document.getElementById('panel-tools');
+
+  function switchTab(toTab) {
+    var isCoworking = toTab === 'coworking';
+    tabCoworking.classList.toggle('active', isCoworking);
+    tabTools.classList.toggle('active', !isCoworking);
+    tabCoworking.setAttribute('aria-selected', isCoworking ? 'true' : 'false');
+    tabTools.setAttribute('aria-selected', isCoworking ? 'false' : 'true');
+    panelCoworking.classList.toggle('active', isCoworking);
+    panelTools.classList.toggle('active', !isCoworking);
+    if (isCoworking) {
+      panelCoworking.removeAttribute('hidden');
+      panelTools.setAttribute('hidden', '');
+    } else {
+      panelTools.removeAttribute('hidden');
+      panelCoworking.setAttribute('hidden', '');
+    }
+    // Scroll to top on tab switch
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Re-trigger observers for new panel
+    observeAll();
+  }
+
+  tabCoworking.addEventListener('click', function () { switchTab('coworking'); });
+  tabTools.addEventListener('click', function () { switchTab('tools'); });
+
+  // Keyboard support for tabs
+  [tabCoworking, tabTools].forEach(function (tab) {
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        tab.click();
+      }
+    });
+  });
+
+  // --- INTERSECTION OBSERVER (ARRIVE) ---
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function observeAll() {
+    var targets = document.querySelectorAll('[data-observe]:not(.is-visible)');
+    if (prefersReduced) {
+      targets.forEach(function (el) {
+        el.classList.add('is-visible');
+      });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    });
+    targets.forEach(function (el) { io.observe(el); });
+  }
+
+  // Hero REVEAL on load
+  function fireReveal() {
+    var h1 = document.getElementById('hero-h1');
+    var sub = document.getElementById('hero-sub');
+    if (h1) h1.classList.add('is-visible');
+    if (sub) sub.classList.add('is-visible');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      fireReveal();
+      observeAll();
+    });
+  } else {
+    fireReveal();
+    observeAll();
+  }
+
+  // --- CARD EXPAND (Artifact 2 tool cards) ---
+  var toolCardHeaders = document.querySelectorAll('.tool-card-header');
+  toolCardHeaders.forEach(function (header) {
+    header.addEventListener('click', toggleCard);
+    header.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCard.call(header, e);
+      }
+    });
+  });
+
+  function toggleCard(e) {
+    var header = this;
+    var card = header.closest('.tool-card');
+    var isExpanded = card.classList.contains('expanded');
+    card.classList.toggle('expanded', !isExpanded);
+    header.setAttribute('aria-expanded', (!isExpanded).toString());
+  }
+
+})();
+</script>
+</body>
+</html>
